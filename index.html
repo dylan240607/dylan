@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🦈 Tiburones vs Delfines</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: yellow; /* Fondo amarillo */
+    color: black;
+    text-align: center;
+}
+
+header {
+    background-color: black; /* Fondo negro */
+    color: yellow;
+    padding: 20px;
+}
+
+#game-container {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+canvas {
+    background: linear-gradient(#0a3d62,#145da0,#1e81b0);
+    display: block;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>🦈 Tiburones vs Delfines</h1>
+    <p>¡Usa WASD o flechas para moverte y SPACE para disparar!</p>
+</header>
+
+<div id="game-container">
+    <canvas id="game" width="900" height="500"></canvas>
+</div>
+
+<script>
+// --- CÓDIGO DEL JUEGO ---
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+let keys = {};
+let bullets = [];
+let enemyBullets = [];
+let dolphins = [];
+let boss = null;
+let score = 0;
+let nextBossScore = 1000;
+let gameOver = false;
+
+document.addEventListener("keydown", e => keys[e.code]=true);
+document.addEventListener("keyup", e => keys[e.code]=false);
+
+let shark = { x:120, y:250, speed:5, health:100, maxHealth:100, shootCooldown:0 };
+
+setInterval(()=>{
+    if(!gameOver && !boss){
+        dolphins.push({ x:canvas.width, y:Math.random()*440+30, speed:3+Math.random()*2, health:20, shootTimer:0 });
+    }
+},800);
+
+function spawnBoss(){ boss = { x:canvas.width-150, y:250, health:600, maxHealth:600, shootTimer:0 }; }
+function shoot(){ bullets.push({ x:shark.x+45, y:shark.y, r:5, speed:9 }); }
+
+function update(){
+    if(gameOver){ if(keys["KeyR"]) location.reload(); return; }
+
+    if((keys["ArrowUp"]||keys["KeyW"]) && shark.y>40) shark.y-=shark.speed;
+    if((keys["ArrowDown"]||keys["KeyS"]) && shark.y<canvas.height-40) shark.y+=shark.speed;
+    if((keys["ArrowLeft"]||keys["KeyA"]) && shark.x>60) shark.x-=shark.speed;
+    if((keys["ArrowRight"]||keys["KeyD"]) && shark.x<canvas.width-80) shark.x+=shark.speed;
+
+    if(keys["Space"] && shark.shootCooldown<=0){ shoot(); shark.shootCooldown=12; }
+    if(shark.shootCooldown>0) shark.shootCooldown--;
+
+    bullets.forEach((b,i)=>{ b.x+=b.speed; if(b.x>canvas.width) bullets.splice(i,1); });
+
+    dolphins.forEach((d,di)=>{
+        d.x-=d.speed;
+        d.shootTimer++;
+        if(d.shootTimer>70){ enemyBullets.push({x:d.x,y:d.y,r:4,speed:6}); d.shootTimer=0; }
+
+        bullets.forEach((b,bi)=>{
+            if(Math.hypot(b.x-d.x,b.y-d.y)<30){
+                d.health-=10;
+                bullets.splice(bi,1);
+                if(d.health<=0){ dolphins.splice(di,1); score+=10; if(score>=nextBossScore){ spawnBoss(); nextBossScore+=1000; } }
+            }
+        });
+
+        if(d.x<-100) dolphins.splice(di,1);
+    });
+
+    if(boss){
+        boss.shootTimer++;
+        boss.y += Math.sin(Date.now()*0.002)*3;
+        if(boss.shootTimer>20){ enemyBullets.push({x:boss.x,y:boss.y,r:7,speed:8}); boss.shootTimer=0; }
+
+        bullets.forEach((b,bi)=>{
+            if(Math.hypot(b.x-boss.x,b.y-boss.y)<70){
+                boss.health-=5;
+                bullets.splice(bi,1);
+                if(boss.health<=0){ boss=null; shark.health=shark.maxHealth; }
+            }
+        });
+    }
+
+    enemyBullets.forEach((b,i)=>{
+        b.x-=b.speed;
+        if(b.x<0) enemyBullets.splice(i,1);
+        if(Math.hypot(b.x-shark.x,b.y-shark.y)<35){ shark.health-=5; enemyBullets.splice(i,1); if(shark.health<=0) gameOver=true; }
+    });
+}
+
+function drawShark(x,y){
+    ctx.save(); ctx.translate(x,y);
+    let tailMove = Math.sin(Date.now()*0.01)*5;
+    ctx.fillStyle="#777"; ctx.beginPath(); ctx.ellipse(0,0,45,22,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-45,0); ctx.lineTo(-75,tailMove); ctx.lineTo(-75,-tailMove); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-5,-22); ctx.lineTo(15,-50); ctx.lineTo(30,-22); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="black"; ctx.beginPath(); ctx.arc(20,5,10,0,Math.PI); ctx.stroke();
+    for(let i=0;i<6;i++){ ctx.beginPath(); ctx.moveTo(15+i*3,5); ctx.lineTo(16+i*3,12); ctx.stroke(); }
+    ctx.fillStyle="white"; ctx.beginPath(); ctx.arc(25,-5,5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="black"; ctx.beginPath(); ctx.arc(27,-5,2,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+}
+
+function drawDolphin(x,y,color){
+    ctx.save(); ctx.translate(x,y);
+    let tailMove = Math.sin(Date.now()*0.015)*4;
+    ctx.fillStyle=color; ctx.beginPath(); ctx.ellipse(0,0,40,15,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(35,0,10,8,0,0,Math.PI*2); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-40,0); ctx.lineTo(-65,tailMove); ctx.lineTo(-65,-tailMove); ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(-5,-15); ctx.lineTo(10,-30); ctx.lineTo(20,-15); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="white"; ctx.beginPath(); ctx.arc(25,-3,4,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle="black"; ctx.beginPath(); ctx.arc(26,-3,2,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+}
+
+function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    drawShark(shark.x,shark.y);
+    dolphins.forEach(d=>{ drawDolphin(d.x,d.y,"#b0e0e6"); });
+    if(boss){
+        drawDolphin(boss.x,boss.y,"purple");
+        let bw=400; let percent=boss.health/boss.maxHealth;
+        ctx.fillStyle="#444"; ctx.fillRect(canvas.width/2-bw/2,60,bw,15);
+        ctx.fillStyle="red"; ctx.fillRect(canvas.width/2-bw/2,60,bw*percent,15);
+    }
+    ctx.fillStyle="yellow"; bullets.forEach(b=>{ ctx.beginPath(); ctx.arc(b.x,b.y,5,0,Math.PI*2); ctx.fill(); });
+    ctx.fillStyle="red"; enemyBullets.forEach(b=>{ ctx.beginPath(); ctx.arc(b.x,b.y,4,0,Math.PI*2); ctx.fill(); });
+    let barWidth=300; let percent=shark.health/shark.maxHealth;
+    ctx.fillStyle="#555"; ctx.fillRect(canvas.width/2-barWidth/2,20,barWidth,20);
+    ctx.fillStyle=percent>0.5?"lime":percent>0.25?"orange":"red";
+    ctx.fillRect(canvas.width/2-barWidth/2,20,barWidth*percent,20);
+    ctx.strokeStyle="white"; ctx.strokeRect(canvas.width/2-barWidth/2,20,barWidth,20);
+    ctx.fillStyle="white"; ctx.fillText("Puntos: "+score,20,30);
+    if(gameOver){ ctx.font="50px Arial"; ctx.fillText("GAME OVER",300,250); }
+}
+
+function loop(){ update(); draw(); requestAnimationFrame(loop); }
+loop();
+</script>
+
+</body>
+</html>
+
