@@ -1,6 +1,201 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Dónde Comprar Comida Rápida?</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #b7e1a3; /* Verde claro */
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        header {
+            background-color: #4caf50; /* Verde más oscuro */
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        header h1 {
+            margin: 0;
+        }
+
+        nav {
+            background-color: #333;
+            overflow: hidden;
+        }
+
+        nav a {
+            color: white;
+            padding: 14px 20px;
+            text-align: center;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        nav a:hover {
+            background-color: #ddd;
+            color: black;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        .restaurant {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .restaurant h2 {
+            color: #4caf50;
+        }
+
+        .restaurant p {
+            font-size: 16px;
+        }
+
+        .restaurant img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+
+        footer {
+            background-color: #333;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            position: fixed;
+            width: 100%;
+            bottom: 0;
+        }
+
+        #game-container {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        canvas {
+            background: linear-gradient(#0a3d62, #145da0, #1e81b0);
+            display: block;
+        }
+
+        /* Estilos para la hamburguesa enorme */
+        #huge-burger {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            display: block;
+            border-radius: 10px;
+            margin-top: 40px;
+        }
+
+        /* Estilos para la nueva sección de tiburones asados */
+        #sharks-grilled {
+            background-color: #fff3e0; /* Fondo color crema */
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #sharks-grilled h2 {
+            color: #f44336; /* Rojo */
+        }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>¿Dónde Comprar Comida Rápida?</h1>
+    <p>Encuentra los mejores lugares para disfrutar de comida rápida cerca de ti.</p>
+</header>
+
+<nav>
+    <a href="#burgers">Hamburguesas</a>
+    <a href="#pizza">Pizza</a>
+    <a href="#tacos">Tacos</a>
+    <a href="#sharks-grilled">Tiburones Asados</a> <!-- Nueva pestaña -->
+    <a href="#game">Juego</a> <!-- Nueva pestaña para el juego -->
+</nav>
+
+<div class="container">
+
+    <section id="burgers">
+        <div class="restaurant">
+            <h2>Hamburguesas Express</h2>
+            <p>Disfruta de las mejores hamburguesas en tiempo récord. Con una variedad de opciones y precios accesibles.</p>
+            <p><strong>Dirección:</strong> Av. Principal #123, Ciudad</p>
+            <p><strong>Horario:</strong> 10:00 AM - 11:00 PM</p>
+            <img src="https://www.freepik.com/free-vector/cartoon-fast-food-illustration_7465910.htm" alt="Hamburguesa deliciosa">
+        </div>
+
+        <!-- Imagen de hamburguesa enorme -->
+        <div class="restaurant">
+            <h2>¡Hamburguesa Gigante!</h2>
+            <p>La hamburguesa más grande que puedas imaginar.</p>
+            <img id="huge-burger" src="https://www.example.com/huge-burger.jpg" alt="Hamburguesa gigante">
+        </div>
+    </section>
+
+    <section id="pizza">
+        <div class="restaurant">
+            <h2>Pizza Rápida</h2>
+            <p>Si te apetece una pizza deliciosa y crujiente, este es tu lugar. Opciones de delivery disponibles.</p>
+            <p><strong>Dirección:</strong> Calle del Sol #456, Ciudad</p>
+            <p><strong>Horario:</strong> 12:00 PM - 12:00 AM</p>
+            <img src="https://www.freepik.com/free-vector/cartoon-fast-food-illustration_7465910.htm" alt="Pizza caliente y deliciosa">
+        </div>
+    </section>
+
+    <section id="tacos">
+        <div class="restaurant">
+            <h2>Tacos El Rey</h2>
+            <p>Los tacos más sabrosos de la ciudad. Carne asada, al pastor y más, siempre frescos.</p>
+            <p><strong>Dirección:</strong> Av. Central #789, Ciudad</p>
+            <p><strong>Horario:</strong> 09:00 AM - 10:00 PM</p>
+            <img src="https://www.freepik.com/free-vector/cartoon-fast-food-illustration_7465910.htm" alt="Tacos al pastor">
+        </div>
+    </section>
+
+    <!-- Nueva sección para Tiburones Asados -->
+    <section id="sharks-grilled">
+        <h2>Tiburones Asados</h2>
+        <p>Ven y prueba el sabor único de los tiburones asados. Una experiencia culinaria sin igual.</p>
+        <img src="https://estaticos-cdn.prensaiberica.es/clip/2e6ad5f6-bd06-43d2-b7c6-0a481d4f7bbd_media-libre-aspect-ratio_default_0.jpg" alt="Tiburón Asado" style="max-width: 100%; border-radius: 8px; margin-top: 20px;">
+    </section>
+
+    <!-- Nueva sección para el juego -->
+    <section id="game">
+        <header>
+            <h1>🦈 Tiburones vs Delfines</h1>
+            <p>¡Usa WASD o flechas para moverte y SPACE para disparar!</p>
+        </header>
+
+        <div id="game-container">
+            <canvas id="game" width="900" height="500"></canvas>
+        </div>
+
+        <script>
+        // --- CÓDIGO DEL JUEGO ---
+       <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>🦈 Tiburones vs Delfines</title>
@@ -174,3 +369,13 @@ loop();
 </body>
 </html>
 
+    </section>
+
+</div>
+
+<footer>
+    <p>&copy; 2026 ¿Dónde Comprar Comida Rápida? - Todos los derechos reservados</p>
+</footer>
+
+</body>
+</html>
